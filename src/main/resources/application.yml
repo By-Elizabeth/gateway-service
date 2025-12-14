@@ -1,0 +1,64 @@
+server:
+  port: 8090
+
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          secret-key: my_super_secret_key_that_is_long_enough_123456
+
+  cloud:
+    config:
+      enabled: false
+
+    gateway:
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials
+        - TokenRelay=
+
+      routes:
+
+        # ============================
+        # AUTH-SERVICE (LOCAL)
+        # ============================
+        - id: auth-service
+          uri: http://localhost:8091
+          predicates:
+            - Path=/api/auth/**
+          filters:
+            - StripPrefix=0
+
+        # ============================
+        # PATIENTS-SERVICE (LOCAL)
+        # ============================
+        - id: pacientes-service
+          uri: http://localhost:8092
+          predicates:
+            - Path=/api/patients/**
+          filters:
+            - StripPrefix=0
+
+        # ============================
+        # PROFESSIONALS-SERVICE (LOCAL)
+        # ============================
+        - id: profesionales-service
+          uri: http://localhost:8093
+          predicates:
+            - Path=/api/professionals/**
+          filters:
+            - StripPrefix=0
+
+        # ============================
+        # APPOINTMENTS-SERVICE (LOCAL)
+        # ============================
+        - id: citas-service
+          uri: http://localhost:8094
+          predicates:
+            - Path=/api/appointments/**
+          filters:
+            - StripPrefix=0
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
